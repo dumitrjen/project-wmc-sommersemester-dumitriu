@@ -1,11 +1,17 @@
-import React from 'react';
-import { View, Text, StyleSheet, TextInput, Button, TouchableOpacity, Alert } from 'react-native';
+import React, { useEffect } from 'react';
+import { View, Text, StyleSheet, TextInput, Button, TouchableOpacity, Alert, Platform } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema } from '../validators/auth';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithCredential } from 'firebase/auth';
 import { auth } from '../services/firebaseConfig';
+import * as WebBrowser from 'expo-web-browser';
+import * as Google from 'expo-auth-session/providers/google';
+import { firebaseConfig } from '../services/firebaseConfig';
+
+
+WebBrowser.maybeCompleteAuthSession();
 
 const LoginScreen = () => {
   const navigation = useNavigation();
@@ -26,6 +32,28 @@ const LoginScreen = () => {
       Alert.alert("Error", error.message);
     }
   };
+
+  const [request, response, promptAsync] = Google.useAuthRequest({
+    clientId: Platform.select({
+      ios: firebaseConfig.iosClientId,
+      android: firebaseConfig.androidClientId,
+      web: firebaseConfig.webClientId,
+    }),
+  });
+
+  useEffect(() => {
+    if (response?.type === 'success') {
+      const { id_token } = response.params;
+      const credential = GoogleAuthProvider.credential(id_token);
+      signInWithCredential(auth, credential)
+        .then(() => {
+          Alert.alert("Success", "Google login successful!");
+        })
+        .catch((error) => {
+          Alert.alert("Error", error.message);
+        });
+    }
+  }, [response]);
 
   return (
     <View style={styles.container}>
@@ -65,6 +93,14 @@ const LoginScreen = () => {
       {errors.password && <Text style={styles.errorText}>{errors.password.message}</Text>}
 
       <Button title="Login" onPress={handleSubmit(onSubmit)} />
+
+      <View style={styles.separator} />
+
+      <Button
+        title="Sign in with Google"
+        disabled={!request}
+        onPress={() => promptAsync()}
+      />
 
       <TouchableOpacity onPress={() => navigation.navigate('Signup')}>
         <Text style={styles.signupText}>Don't have an account? Sign up</Text>
@@ -107,6 +143,12 @@ const styles = StyleSheet.create({
     marginTop: 20,
     color: '#007bff',
     fontSize: 16,
+  },
+  separator: {
+    marginVertical: 20,
+    height: 1,
+    width: '80%',
+    backgroundColor: '#ccc',
   },
 });
 

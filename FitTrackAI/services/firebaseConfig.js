@@ -9,7 +9,11 @@ const firebaseConfig = {
   projectId: "YOUR_PROJECT_ID",
   storageBucket: "YOUR_STORAGE_BUCKET",
   messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  appId: "YOUR_APP_ID",
+  // Google OAuth Client IDs (replace with your actual client IDs)
+  webClientId: 'YOUR_WEB_CLIENT_ID',
+  iosClientId: 'YOUR_IOS_CLIENT_ID',
+  androidClientId: 'YOUR_ANDROID_CLIENT_ID',
 };
 
 // Initialize Firebase
