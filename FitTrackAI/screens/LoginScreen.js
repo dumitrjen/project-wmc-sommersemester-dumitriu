@@ -1,9 +1,11 @@
 import React from 'react';
-import { View, Text, StyleSheet, TextInput, Button, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TextInput, Button, TouchableOpacity, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema } from '../validators/auth';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { auth } from '../services/firebaseConfig';
 
 const LoginScreen = () => {
   const navigation = useNavigation();
@@ -15,11 +17,14 @@ const LoginScreen = () => {
     },
   });
 
-  const onSubmit = (data) => {
-    console.log(data);
-    // Here you would typically handle the login logic, e.g., call an API
-    // For now, let's navigate to the Home screen
-    navigation.navigate('Home');
+  const onSubmit = async (data) => {
+    try {
+      await signInWithEmailAndPassword(auth, data.email, data.password);
+      Alert.alert("Success", "Logged in successfully!");
+      // Navigation will be handled by the auth state listener
+    } catch (error) {
+      Alert.alert("Error", error.message);
+    }
   };
 
   return (

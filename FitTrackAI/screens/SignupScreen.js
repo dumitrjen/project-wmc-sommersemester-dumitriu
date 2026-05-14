@@ -1,9 +1,11 @@
 import React from 'react';
-import { View, Text, StyleSheet, TextInput, Button, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TextInput, Button, TouchableOpacity, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { signupSchema } from '../validators/auth';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { auth } from '../services/firebaseConfig';
 
 const SignupScreen = () => {
   const navigation = useNavigation();
@@ -17,11 +19,14 @@ const SignupScreen = () => {
     },
   });
 
-  const onSubmit = (data) => {
-    console.log(data);
-    // Here you would typically handle the signup logic, e.g., call an API
-    // For now, let's navigate back to the Login screen after successful signup
-    navigation.navigate('Login');
+  const onSubmit = async (data) => {
+    try {
+      await createUserWithEmailAndPassword(auth, data.email, data.password);
+      Alert.alert("Success", "Account created successfully!");
+      navigation.navigate('Login');
+    } catch (error) {
+      Alert.alert("Error", error.message);
+    }
   };
 
   return (

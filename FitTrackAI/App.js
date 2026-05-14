@@ -1,5 +1,10 @@
 import AppNavigator from './navigation/AppNavigator';
+import { AuthProvider } from './services/AuthContext';
 
 export default function App() {
-  return <AppNavigator />;
+  return (
+    <AuthProvider>
+      <AppNavigator />
+    </AuthProvider>
+  );
 }
