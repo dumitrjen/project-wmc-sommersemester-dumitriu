@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Welcome to your Expo app 👋
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
@@ -48,3 +49,54 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+=======
+# project-wmc-sommersemester-dumitriu
+# project-wmc-sommersemester-dumitriu
+
+Welcome to your Expo app 👋
+
+This repository combines the project initial commit with the Expo starter app.
+
+## Get started
+
+1. Install dependencies
+
+   ```bash
+   npm install
+   ```
+
+2. Start the app
+
+   ```bash
+   npx expo start
+   ```
+
+In the output you'll find options to open the app in a:
+
+- development build
+- Android emulator
+- iOS simulator
+- Expo Go
+
+You can start developing by editing the files inside the project.
+
+## Get a fresh project
+
+When you're ready, run:
+
+```bash
+npm run reset-project
+```
+
+This will move the starter code to `app-example` and create a blank `app` directory to start from.
+
+## Learn more
+
+See the Expo docs and the Learn Expo tutorial for walkthroughs and guides:
+
+- https://docs.expo.dev/
+- https://docs.expo.dev/tutorial/introduction/
+
+## Project
+
+project-wmc-sommersemester-dumitriu
