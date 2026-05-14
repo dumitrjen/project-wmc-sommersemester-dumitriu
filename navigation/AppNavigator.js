@@ -38,6 +38,7 @@ const AppNavigator = () => {
             <Stack.Screen name="PlanList" component={PlanListScreen} options={{ title: 'Training Plans', headerShown: true }} />
             <Stack.Screen name="PlanDetail" component={PlanDetailScreen} options={{ title: 'Plan Details', headerShown: true }} />
             <Stack.Screen name="WorkoutEdit" component={WorkoutEditScreen} options={{ title: 'Edit Workout', headerShown: true }} />
+            <Stack.Screen name="CreatePlan" component={CreatePlanScreen} options={{ title: 'Create Plan', headerShown: true }} />
             <Stack.Screen name="AICoach" component={AICoachScreen} options={{ title: 'AI Coach', headerShown: true }} />
             <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile', headerShown: true }} />
             <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: 'Settings', headerShown: true }} />
