@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, Alert, Button, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, Alert, Button, TouchableOpacity, FlatList } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { doc, onSnapshot, deleteDoc, updateDoc } from 'firebase/firestore';
+import { doc, onSnapshot, deleteDoc, updateDoc, collection, query, where, orderBy } from 'firebase/firestore';
 import { db } from '../services/firebaseConfig';
 import { useAuth } from '../services/AuthContext';
 import { Controller, useForm } from 'react-hook-form';
@@ -22,6 +22,7 @@ const PlanDetailScreen = () => {
   const { planId } = route.params;
   const { user } = useAuth();
   const [plan, setPlan] = useState(null);
+  const [workouts, setWorkouts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
 
@@ -40,8 +41,9 @@ const PlanDetailScreen = () => {
       return;
     }
 
-    const docRef = doc(db, "trainingPlans", planId);
-    const unsubscribe = onSnapshot(docRef, (docSnap) => {
+    // Fetch Training Plan
+    const planDocRef = doc(db, "trainingPlans", planId);
+    const unsubscribePlan = onSnapshot(planDocRef, (docSnap) => {
       if (docSnap.exists()) {
         const data = docSnap.data();
         setPlan({ id: docSnap.id, ...data });
@@ -60,7 +62,25 @@ const PlanDetailScreen = () => {
       setLoading(false);
     });
 
-    return () => unsubscribe();
+    // Fetch Workouts for this Plan
+    const workoutsQuery = query(
+      collection(db, "workouts"),
+      where("trainingPlanId", "==", planId),
+      where("userId", "==", user.uid),
+      orderBy("date", "desc")
+    );
+
+    const unsubscribeWorkouts = onSnapshot(workoutsQuery, (snapshot) => {
+      const fetchedWorkouts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      setWorkouts(fetchedWorkouts);
+    }, (error) => {
+      console.error("Error fetching workouts: ", error);
+    });
+
+    return () => {
+      unsubscribePlan();
+      unsubscribeWorkouts();
+    };
   }, [user, planId]);
 
   const handleDeletePlan = () => {
@@ -84,6 +104,34 @@ const PlanDetailScreen = () => {
             } catch (error) {
               Alert.alert("Error", error.message);
               console.error("Error deleting training plan: ", error);
+            }
+          },
+          style: "destructive"
+        }
+      ]
+    );
+  };
+
+  const handleDeleteWorkout = (workoutId) => {
+    Alert.alert(
+      "Delete Workout",
+      "Are you sure you want to delete this workout? This cannot be undone.",
+      [
+        {
+          text: "Cancel",
+          style: "cancel"
+        },
+        {
+          text: "Delete",
+          onPress: async () => {
+            if (!user) return;
+            try {
+              const workoutRef = doc(db, "workouts", workoutId);
+              await deleteDoc(workoutRef);
+              Alert.alert("Success", "Workout deleted successfully!");
+            } catch (error) {
+              Alert.alert("Error", error.message);
+              console.error("Error deleting workout: ", error);
             }
           },
           style: "destructive"
@@ -123,6 +171,7 @@ const PlanDetailScreen = () => {
         <Text>No plan data available.</Text>
       </View>
     );
+  );
   }
 
   return (
@@ -194,9 +243,31 @@ const PlanDetailScreen = () => {
             <Text style={styles.buttonText}>Delete Plan</Text>
           </TouchableOpacity>
 
-          {/* Placeholder for workouts */}
-          <Text style={styles.subtitle}>Workouts:</Text>
-          <Text>Workouts will be listed here...</Text>
+          <View style={styles.workoutSection}>
+            <Text style={styles.subtitle}>Workouts:</Text>
+            <Button title="Add Workout" onPress={() => navigation.navigate('CreateWorkout', { planId: plan.id })} />
+            {workouts.length === 0 ? (
+              <Text style={styles.noWorkoutsText}>No workouts added yet.</Text>
+            ) : (
+              <FlatList
+                data={workouts}
+                keyExtractor={(item) => item.id}
+                renderItem={({ item }) => (
+                  <View style={styles.workoutItem}>
+                    <View>
+                      <Text style={styles.workoutTitle}>{item.title}</Text>
+                      <Text style={styles.workoutDetails}>Duration: {item.durationMinutes} mins</Text>
+                      <Text style={styles.workoutDetails}>Date: {item.date}</Text>
+                      {item.notes && <Text style={styles.workoutDetails}>Notes: {item.notes}</Text>}
+                    </View>
+                    <TouchableOpacity onPress={() => handleDeleteWorkout(item.id)} style={styles.deleteWorkoutButton}>
+                      <Text style={styles.deleteWorkoutButtonText}>Delete</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+              />
+            )}
+          </View>
         </View>
       )}
     </View>
@@ -261,6 +332,50 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     alignSelf: 'flex-start',
     marginLeft: '5%',
+  },
+  workoutSection: {
+    marginTop: 30,
+    borderTopWidth: 1,
+    borderTopColor: '#ccc',
+    paddingTop: 20,
+  },
+  workoutItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    padding: 15,
+    borderRadius: 8,
+    marginBottom: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 1.41,
+    elevation: 2,
+  },
+  workoutTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  workoutDetails: {
+    fontSize: 14,
+    color: '#555',
+  },
+  deleteWorkoutButton: {
+    backgroundColor: 'red',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 5,
+  },
+  deleteWorkoutButtonText: {
+    color: '#fff',
+    fontSize: 14,
+  },
+  noWorkoutsText: {
+    textAlign: 'center',
+    marginTop: 10,
+    fontSize: 16,
+    color: '#666',
   },
 });
 
