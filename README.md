@@ -51,7 +51,6 @@ Join our community of developers creating universal apps.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
 =======
 # project-wmc-sommersemester-dumitriu
-# project-wmc-sommersemester-dumitriu
 
 Welcome to your Expo app 👋
 

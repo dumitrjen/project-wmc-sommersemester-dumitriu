@@ -1,19 +1,19 @@
-import React, { useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useAuth } from '../services/AuthContext';
-import { ActivityIndicator, View, StyleSheet } from 'react-native';
 
 
-import LoginScreen from '../screens/LoginScreen';
-import SignupScreen from '../screens/SignupScreen';
-import HomeScreen from '../screens/HomeScreen';
-import PlanListScreen from '../screens/PlanListScreen';
-import PlanDetailScreen from '../screens/PlanDetailScreen';
-import WorkoutEditScreen from '../screens/WorkoutEditScreen';
 import AICoachScreen from '../screens/AICoachScreen';
+import CreatePlanScreen from '../screens/CreatePlanScreen';
+import HomeScreen from '../screens/HomeScreen';
+import LoginScreen from '../screens/LoginScreen';
+import PlanDetailScreen from '../screens/PlanDetailScreen';
+import PlanListScreen from '../screens/PlanListScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import SettingsScreen from '../screens/SettingsScreen';
+import SignupScreen from '../screens/SignupScreen';
+import WorkoutEditScreen from '../screens/WorkoutEditScreen';
 
 
 const Stack = createNativeStackNavigator();
