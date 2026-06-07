@@ -1,0 +1,18 @@
+# FitTrackAI-Backend/docker-compose.yml
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine # Using a lightweight PostgreSQL image
+    restart: always
+    environment:
+      POSTGRES_DB: fittrackai_db
+      POSTGRES_USER: fittrackuser
+      POSTGRES_PASSWORD: mysecretpassword # <<-- CHANGE THIS TO A STRONG PASSWORD IN YOUR .env AND docker-compose.yml
+    ports:
+      - "5432:5432" # Maps host port 5432 to container port 5432
+    volumes:
+      - db_data:/var/lib/postgresql/data # Persistent data storage
+
+volumes:
+  db_data:

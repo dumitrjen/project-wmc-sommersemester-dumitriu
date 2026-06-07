@@ -1,50 +1,126 @@
-# Welcome to your Expo app 👋
+# FitTrack AI - Mobile Fitness App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## Project Brief
+FitTrack AI is a mobile fitness application built with React Native and Expo. It allows users to manage their training plans and workouts, and includes an optional AI function for workout suggestions. The app combines classic CRUD functionality with modern authentication.
 
-## Get started
+## Features Implemented:
 
-1. Install dependencies
+### Stopp 1: Projekt-Setup
+- Initialized Expo project.
+- Created core folder structure: `screens/`, `components/`, `services/`, `types/`, `navigation/`, `validators/`.
+- Integrated React Navigation (`@react-navigation/native-stack`).
+- Configured `App.js` as the entry point, moving away from Expo Router.
+- Basic placeholder screens created.
 
-   ```bash
-   npm install
-   ```
+### Stopp 2: Signup und Login UI
+- Created Login and Signup screens with UI.
+- Implemented form validation using `react-hook-form` and `zod`.
 
-2. Start the app
+### Stopp 3: Authentifizierung funktional
+- Integrated Firebase Authentication for email/password signup and login.
+- Implemented logout functionality.
+- Managed authentication state using `AuthContext` for conditional navigation.
 
-   ```bash
-   npx expo start
-   ```
+### Stopp 4: OAuth2 einbauen
+- Integrated Google OAuth2 login using `expo-auth-session` and Firebase.
 
-In the output, you'll find options to open the app in a
+### Stopp 5: Hauptbereich nach Login
+- Ensured protected app areas are accessible only to authenticated users.
+- Implemented authenticated navigation flow.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### Stopp 6: Create + Read für Trainingspläne
+- Created `CreatePlanScreen` for adding new training plans to Firestore.
+- Implemented `PlanListScreen` to display user-specific training plans with real-time updates.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### Stopp 7: Update + Delete für Trainingspläne
+- Enhanced `PlanDetailScreen` to display plan details.
+- Added functionality to update (edit) and delete training plans from Firestore.
 
-## Get a fresh project
+### Stopp 8: Workouts innerhalb eines Plans
+- Created `CreateWorkoutScreen` for adding new workouts associated with a training plan to Firestore.
+- Updated `PlanDetailScreen` to list workouts for a given plan and allow deletion of individual workouts.
 
-When you're ready, run:
+### Stopp 9: Authorization absichern
+- Configured Firestore Security Rules to ensure users can only access their own `trainingPlans` and `workouts`. (These rules were provided for manual setup in Firebase Console).
 
-```bash
-npm run reset-project
+### Stopp 10: LLM-Funktion integrieren
+- Implemented `AICoachScreen` with UI for generating workout suggestions based on user input (goal, time, level).
+- Integrated with Google's Gemini API (using a provided API key) for generating dynamic workout suggestions.
+
+### Stopp 11: Feinschliff (UI Polish & Readiness)
+- Improved UI/UX for `HomeScreen`, `LoginScreen`, `SignupScreen`, and `SplashScreen`.
+- Created this `README.md`.
+
+## Tech Stack
+- **Frontend:** React Native with Expo
+- **Navigation:** React Navigation
+- **Form Management:** React Hook Form
+- **Validation:** Zod
+- **Backend/Authentication/Database:** Firebase (Authentication, Firestore)
+- **LLM Integration:** Google Gemini API
+
+## Getting Started
+
+### Prerequisites
+- Node.js and npm/yarn installed.
+- Expo CLI installed globally (`npm install -g expo-cli`).
+- A Firebase project set up with Authentication (Email/Password, Google Sign-In) and Firestore enabled.
+- Your Firebase configuration details (apiKey, authDomain, projectId, etc.) updated in `FitTrackAI/services/firebaseConfig.js`.
+- Your Google OAuth Client IDs (Web, iOS, Android) configured in Firebase and `FitTrackAI/services/firebaseConfig.js`.
+- Your Gemini API Key updated in `FitTrackAI/services/llmService.js` (for actual LLM calls).
+
+### Installation
+1.  Clone the repository (or ensure you are in the `FitTrackAI` directory if you've been following along).
+2.  Navigate into the `FitTrackAI` directory:
+    ```bash
+    cd FitTrackAI
+    ```
+3.  Install dependencies:
+    ```bash
+    npm install
+    ```
+
+### Running the App (Mobile)
+1.  Start the Expo development server:
+    ```bash
+    npx expo start
+    ```
+2.  You can then:
+    *   Scan the QR code with the **Expo Go app** on your iOS or Android device.
+    *   Press `a` to run on an Android emulator.
+    *   Press `i` to run on an iOS simulator (macOS only).
+
+### Firestore Security Rules
+Ensure the following rules are applied in your Firebase Console -> Firestore Database -> Rules tab for proper authorization:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /trainingPlans/{planId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+
+    match /workouts/{workoutId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+  }
+}
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Potential Next Steps / Extensions
+- Implement actual Exercise management within Workouts.
+- Add progress tracking charts.
+- Implement notifications.
+- User profile editing.
+- Dark mode support.
+- Implement tests.
+- **Further Web Debugging:** If web support is critical, investigate Expo's web build configuration more deeply, potentially trying different SDK versions or Babel configurations.

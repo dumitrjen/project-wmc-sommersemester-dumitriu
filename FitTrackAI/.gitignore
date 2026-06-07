@@ -1,3 +1,71 @@
+## Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+## Expo / React Native
+.expo/
+/.expo-shared/
+android/
+ios/
+**/build/
+**/dist/
+*.apk
+*.aab
+*.keystore
+
+## TypeScript
+*.tsbuildinfo
+
+## Environment files
+.env
+.env.*
+
+## Bundler / cache
+.metro-cache/
+.idea/
+.vscode/
+/.gradle/
+/build/
+
+## macOS
+.DS_Store
+
+## Linux
+*.swp
+
+## Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+
+## JetBrains IDEs
+/.idea/
+*.iml
+
+## VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+## Fastlane
+/fastlane/report.xml
+/fastlane/Preview.html
+/fastlane/screenshots
+/fastlane/test_output
+
+## Misc
+coverage/
+.nyc_output/
+/.parcel-cache/
+
+# React Native Packager
+*.bundle
 # Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
 
 # dependencies

@@ -1,0 +1,101 @@
+// prisma/schema.prisma
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id           String        @id @default(uuid())
+  username     String        @unique
+  email        String        @unique
+  passwordHash String
+  createdAt    DateTime      @default(now())
+  role         Role          @default(USER)
+  trainingPlans TrainingPlan[]
+  workouts     Workout[] // Workouts directly associated with a user, even if part of a plan
+  workoutSessions WorkoutSession[]
+}
+
+model TrainingPlan {
+  id         String    @id @default(uuid())
+  userId     String
+  title      String
+  goal       String
+  difficulty String
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id])
+  workouts   Workout[]
+}
+
+model Workout {
+  id              String    @id @default(uuid())
+  trainingPlanId  String?
+  userId          String
+  title           String
+  durationMinutes Int
+  date            DateTime
+  notes           String?
+  createdAt       DateTime  @default(now())
+  trainingPlan    TrainingPlan? @relation(fields: [trainingPlanId], references: [id])
+  user            User      @relation(fields: [userId], references: [id])
+  exercises       Exercise[]
+  sessions        WorkoutSession[]
+}
+
+model Exercise {
+  id             String   @id @default(uuid())
+  workoutId      String
+  name           String
+  sets           Int
+  reps           Int?
+  durationSeconds Int?
+  workout        Workout  @relation(fields: [workoutId], references: [id])
+  loggedSets     LoggedSet[]
+}
+
+model WorkoutSession {
+  id              String      @id @default(uuid())
+  userId          String
+  workoutId       String?
+  title           String
+  startedAt       DateTime
+  completedAt     DateTime
+  durationMinutes Int
+  notes           String?
+  createdAt       DateTime    @default(now())
+  user            User        @relation(fields: [userId], references: [id])
+  workout         Workout?    @relation(fields: [workoutId], references: [id])
+  loggedSets      LoggedSet[]
+
+  @@index([userId, completedAt])
+}
+
+model LoggedSet {
+  id              String         @id @default(uuid())
+  workoutSessionId String
+  exerciseId      String?
+  exerciseName    String
+  setNumber       Int
+  reps            Int?
+  weightKg        Float?
+  durationSeconds Int?
+  completed       Boolean        @default(true)
+  createdAt       DateTime       @default(now())
+  workoutSession  WorkoutSession @relation(fields: [workoutSessionId], references: [id])
+  exercise        Exercise?      @relation(fields: [exerciseId], references: [id])
+
+  @@index([workoutSessionId])
+  @@index([exerciseName])
+}
